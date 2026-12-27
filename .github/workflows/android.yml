@@ -46,8 +46,8 @@ jobs:
           for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             d="android/app/src/main/res/mipmap-${pair%%:*}"
             s="${pair##*:}"
-            convert icon.png -resize "${s}x${s}" "$d/ic_launcher.png"
-            convert icon.png -resize "${s}x${s}" "$d/ic_launcher_round.png"
+            cp "icon-${s}.png" "$d/ic_launcher.png"
+            cp "icon-${s}.png" "$d/ic_launcher_round.png"
           done
 
       - name: Sync web assets
