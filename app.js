@@ -2,14 +2,14 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.5.0";
+  var APP_VERSION = "1.6.0";
   var REPO = "ayparth24/cbse-paper-generator";
   var QB = (typeof window !== "undefined" && window.QB) ? window.QB : [];
   var LS = "qpg.v1";
 
-  var SUBJECTS = { phy: "Physics", chem: "Chemistry", maths: "Maths", bio: "Biology", sci10: "Science", mat10: "Maths" };
+  var SUBJECTS = { phy: "Physics", chem: "Chemistry", maths: "Maths", bio: "Biology", sci10: "Science", mat10: "Maths", sst10: "Social Science", eng10: "English", hin10: "Hindi" };
   var CLASSES = { c12: { name: "Class 12", label: "Class XII" }, c10: { name: "Class 10", label: "Class X" } };
-  var SUBJ_CLASS = { phy: "c12", chem: "c12", maths: "c12", bio: "c12", sci10: "c10", mat10: "c10" };
+  var SUBJ_CLASS = { phy: "c12", chem: "c12", maths: "c12", bio: "c12", sci10: "c10", mat10: "c10", sst10: "c10", eng10: "c10", hin10: "c10" };
   function clsOf(subject) { return SUBJ_CLASS[subject] || "c12"; }
   function subjectsFor(klass) {
     return Object.keys(SUBJECTS).filter(function (k) { return clsOf(k) === klass; });
@@ -31,7 +31,13 @@
     half:  { label: "Half paper", sub: "40 marks · 90 min",   marks: 40, minutes: 90,  sec: { A: 10, B: 2, C: 4, D: 1, E: 2 } },
     quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } }
   };
+  var HUM_PATTERNS = {
+    full:  { label: "Full paper", sub: "80 marks · 3 ghante", marks: 80, minutes: 180, sec: { A: 20, B: 5, C: 6, D: 3, E: 4 } },
+    half:  { label: "Half paper", sub: "40 marks · 90 min",   marks: 40, minutes: 90,  sec: { A: 10, B: 4, C: 4, D: 0, E: 2 } },
+    quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } }
+  };
   function patsFor(subject) {
+    if (subject === "sst10" || subject === "eng10" || subject === "hin10") return HUM_PATTERNS;
     if (subject === "sci10") return SCI10_PATTERNS;
     if (subject === "maths" || subject === "mat10") return MATH_PATTERNS;
     return PATTERNS;
@@ -535,7 +541,7 @@
     var note = $("past-note");
     if (note) {
       note.textContent = (state.pClass === "c10")
-        ? "Class 10 ke generated papers: Science aur Maths. Baaki subjects (Social Science, English, Hindi) ke liye upar CBSE ke official papers hain."
+        ? "Class 10 ke generated papers: Science, Maths, Social Science, English aur Hindi. Upar CBSE ke official papers bhi wahin hain."
         : "Class 12 ke generated papers: Physics, Chemistry, Maths aur Biology. Class 10 ke liye Papers tab me Class 10 switch karo.";
     }
   }
