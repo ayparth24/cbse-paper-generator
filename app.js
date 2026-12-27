@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.6.1";
+  var APP_VERSION = "1.6.2";
   var REPO = "ayparth24/cbse-paper-generator";
   var QB = (typeof window !== "undefined" && window.QB) ? window.QB : [];
   var LS = "qpg.v1";

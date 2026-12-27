@@ -1,6 +1,6 @@
 {
   "name": "cbse-paper-generator",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "CBSE Class 10 and Class 12 practice question paper generator - Physics, Chemistry, Maths, Biology, Science",
   "scripts": {

@@ -1,3 +1,6 @@
+/* hidden attribute must always win over class display rules */
+[hidden]{display:none!important}
+
 :root{
   --bg:#06070c; --card:#0e1120; --card2:#151a2c; --line:#232a41;
   --txt:#f4f7fd; --dim:#97a0b8; --dim2:#626c88;

@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ## Android app
 
-Installable build: **[cbse-paper-generator-1.6.1.apk](https://github.com/ayparth24/cbse-paper-generator/releases/download/v1.6.1/cbse-paper-generator-1.6.1.apk)**
+Installable build: **[cbse-paper-generator-1.6.2.apk](https://github.com/ayparth24/cbse-paper-generator/releases/download/v1.6.2/cbse-paper-generator-1.6.2.apk)**
 
 - Signed with the project's own permanent release key (`papergen`), so each new build installs straight over the previous one and keeps your data.
 - Every push to `main` rebuilds and re-signs it: `.github/workflows/android.yml` copies the web files to `www/`, runs `npm install`, `npx cap add android`, `./gradlew assembleRelease`, decrypts `android-keystore.p12.enc` with the `KEYSTORE_PASSWORD` repository secret, signs with `apksigner` and attaches the APK to the release. Bump `APP_VERSION` and `RELEASE_TAG` in the workflow, `versionName` in the sed step, `package.json`, and `APP_VERSION` in `app.js` together when releasing.
