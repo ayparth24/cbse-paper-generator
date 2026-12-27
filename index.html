@@ -7,13 +7,20 @@
 <meta name="theme-color" content="#0a0c10">
 <link rel="stylesheet" href="style.css">
 <style>
-.support{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px 16px;border-radius:18px;
+.support{display:flex;flex-direction:column;gap:11px;margin-top:16px;padding:14px 16px;border-radius:18px;
   background:linear-gradient(100deg,rgba(244,114,182,.18),rgba(167,139,250,.16));border:1px solid rgba(244,114,182,.35);
   box-shadow:0 8px 26px rgba(244,114,182,.10);animation:fadeUp .5s both}
 .support .sp-t{font-size:13.5px;font-weight:700}
 .support .sp-d{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.4;max-width:210px}
-.support .sp-u{font-size:12px;color:#ffd6e7;margin-top:7px;letter-spacing:.2px;font-weight:600}
-.support .sp-b{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.support .sp-u{font-size:12px;color:#ffd6e7;letter-spacing:.2px;font-weight:600;white-space:nowrap}
+.support .sp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.support .sp-row{display:flex;gap:8px;align-items:center}
+.support .sp-amt{flex:1 1 auto;min-width:0;background:rgba(0,0,0,.28);border:1px solid rgba(244,114,182,.35);color:#ffe6f1;
+  font:inherit;font-size:13px;font-weight:600;border-radius:11px;padding:9px 11px;outline:none}
+.support .sp-amt::placeholder{color:#c9a7bb;font-weight:500}
+.support .sp-amt.bad{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+.support .sp-pay{background:linear-gradient(92deg,#f472b6,#a78bfa);color:#1a0b14;border:0;font-weight:700}
+.support .sp-msg{font-size:11px;color:#ffc9de;min-height:13px}
 .support a.btn{text-decoration:none;text-align:center;background:linear-gradient(92deg,#f472b6,#a78bfa);color:#1a0b14;border:0;font-weight:700}
 </style>
 </head>
@@ -30,15 +37,19 @@
   </header>
 
   <div class="support" id="support">
-    <div>
-      <div class="sp-t">Support karo &#10084;&#65039;</div>
-      <div class="sp-d">App free hai, koi ad nahi. Pasand aaya to ek chai bhej do.</div>
+    <div class="sp-top">
+      <div>
+        <div class="sp-t">Support karo &#10084;&#65039;</div>
+        <div class="sp-d">App free hai, koi ad nahi. 10 se 199 rupaye tak, jitna mann kare.</div>
+      </div>
       <div class="sp-u">samridhraj@fam</div>
     </div>
-    <div class="sp-b">
+    <div class="sp-row">
+      <input class="sp-amt" id="upi-amt" type="number" inputmode="numeric" min="10" max="199" step="1" placeholder="&#8377; 10 - 199">
       <button class="btn sm" id="upi-copy" type="button">Copy UPI</button>
-      <a class="btn sm" href="upi://pay?pa=samridhraj%40fam&amp;pn=Parth&amp;cu=INR">Pay</a>
+      <button class="btn sm sp-pay" id="upi-pay" type="button">Pay</button>
     </div>
+    <div class="sp-msg" id="upi-msg"></div>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -172,7 +183,10 @@
 (function () {
   var id = "samridhraj@fam";
   var b = document.getElementById("upi-copy");
-  if (!b) return;
+  var pay = document.getElementById("upi-pay");
+  var amt = document.getElementById("upi-amt");
+  var msg = document.getElementById("upi-msg");
+  if (!b || !pay || !amt) return;
   function done() {
     b.textContent = "Copy ho gaya";
     setTimeout(function () { b.textContent = "Copy UPI"; }, 1600);
@@ -180,13 +194,29 @@
   function fallback() {
     var t = document.createElement("textarea");
     t.value = id; document.body.appendChild(t); t.select();
-    try { document.execCommand("copy"); done(); } catch (e) { b.textContent = id; }
+    try { document.execCommand("copy"); done(); } catch (e) { msg.textContent = "Copy nahi hua: " + id; }
     t.remove();
   }
   b.addEventListener("click", function () {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(id).then(done, fallback);
     } else { fallback(); }
+  });
+  pay.addEventListener("click", function () {
+    var v = parseInt(amt.value, 10);
+    if (!v || isNaN(v) || v < 10 || v > 199) {
+      amt.classList.add("bad");
+      msg.textContent = "Amount 10 se 199 ke beech rakho.";
+      return;
+    }
+    amt.classList.remove("bad");
+    msg.textContent = "UPI app khul rahi hai...";
+    var link = "upi://pay?pa=" + encodeURIComponent(id) + "&pn=Parth&cu=INR&am=" + v;
+    window.location.href = link;
+  });
+  amt.addEventListener("input", function () {
+    var v = parseInt(amt.value, 10);
+    if (v >= 10 && v <= 199) { amt.classList.remove("bad"); msg.textContent = ""; }
   });
 })();
 </script>
