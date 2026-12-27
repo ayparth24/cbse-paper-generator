@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.6.1"
-  RELEASE_TAG: "v1.6.1"
+  APP_VERSION: "1.6.2"
+  RELEASE_TAG: "v1.6.2"
 
 jobs:
   build-apk:
@@ -37,7 +37,7 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.6.1"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.6.2"/' android/app/build.gradle
 
       - name: Set launcher icon
         run: |
