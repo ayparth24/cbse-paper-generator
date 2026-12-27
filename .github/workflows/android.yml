@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.5.0"
-  RELEASE_TAG: "v1.5.0"
+  APP_VERSION: "1.6.0"
+  RELEASE_TAG: "v1.6.0"
 
 jobs:
   build-apk:
@@ -28,7 +28,7 @@ jobs:
           java-version: "17"
 
       - name: Prepare web assets
-        run: mkdir -p www && cp index.html style.css app.js data-physics.js data-chemistry.js data-maths.js data-biology.js data-class10-science.js data-class10-maths.js www/
+        run: mkdir -p www && cp index.html style.css app.js data-physics.js data-chemistry.js data-maths.js data-biology.js data-class10-science.js data-class10-maths.js data-class10-sst.js data-class10-english.js data-class10-hindi.js www/
 
       - name: Install dependencies
         run: npm install
@@ -37,7 +37,7 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.6.0"/' android/app/build.gradle
 
       - name: Set launcher icon
         run: |
