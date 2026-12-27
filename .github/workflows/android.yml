@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.1.0"
-  RELEASE_TAG: "v1.1.0"
+  APP_VERSION: "1.2.0"
+  RELEASE_TAG: "v1.2.0"
 
 jobs:
   build-apk:
@@ -37,7 +37,18 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.1.0"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.2.0"/' android/app/build.gradle
+
+      - name: Set launcher icon
+        run: |
+          set -e
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d="android/app/src/main/res/mipmap-${pair%%:*}"
+            s="${pair##*:}"
+            convert icon.png -resize "${s}x${s}" "$d/ic_launcher.png"
+            convert icon.png -resize "${s}x${s}" "$d/ic_launcher_round.png"
+          done
 
       - name: Sync web assets
         run: npx cap sync android
@@ -75,6 +86,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" \
-            --title "Paper Generator 1.1" \
+            --title "Paper Generator 1.2" \
             --notes "CBSE Class 12 practice paper generator for Physics and Chemistry. 208 questions across all 24 chapters, three CBSE patterns (70, 35 and 20 marks), timer, answer key, print view, chapter-wise practice sets, notes tab and a request area. Signed with the permanent release key, so it installs over later builds and keeps your data."
           gh release upload "$RELEASE_TAG" cbse-paper-generator-*.apk --clobber
