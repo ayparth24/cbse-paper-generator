@@ -39,7 +39,10 @@
         <div class="sub">Class 10 aur Class 12 ke practice papers: Physics, Chemistry, Maths, Biology, Science, Social Science, English, Hindi. Timer aur answer key ke saath.</div>
       </div>
     </div>
-    <div class="pill"><span class="sdot"></span><span id="qcount">0</span></div>
+    <div class="headpills">
+      <div class="pill"><span class="sdot"></span><span id="qcount">0</span></div>
+      <div class="pill dl" id="dl-pill" hidden>0 downloads</div>
+    </div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -189,6 +192,19 @@
   <div class="foot">Sab kuch phone me save hota hai · internet sirf links ke liye</div>
 </div>
 
+<div class="thanks" id="thanks" hidden>
+  <div class="th-card">
+    <div class="th-burst" aria-hidden="true">
+      <span>&#10084;</span><span>&#10022;</span><span>&#10084;</span><span>&#10022;</span><span>&#10084;</span><span>&#10022;</span>
+    </div>
+    <div class="th-ring"></div>
+    <div class="th-emoji">&#128150;</div>
+    <div class="th-title">Shukriya!</div>
+    <div class="th-sub" id="th-sub">Aapki madad se ye app banta rehta hai.</div>
+    <button class="btn sm" id="th-close" type="button">Band karo</button>
+  </div>
+</div>
+
 <script src="data-physics.js"></script>
 <script src="data-chemistry.js"></script>
 <script src="data-maths.js"></script>
@@ -231,6 +247,7 @@
     }
     amt.classList.remove("bad");
     msg.textContent = "UPI app khul rahi hai...";
+    try { sessionStorage.setItem("qpg.payPending", String(Date.now())); sessionStorage.setItem("qpg.payAmount", String(v)); } catch (e) {}
     var link = "upi://pay?pa=" + encodeURIComponent(id) + "&pn=Parth&cu=INR&am=" + v;
     window.location.href = link;
   });
@@ -238,6 +255,44 @@
     var v = parseInt(amt.value, 10);
     if (v >= 10 && v <= 199) { amt.classList.remove("bad"); msg.textContent = ""; }
   });
+
+  /* ---------- thank you moment after coming back from the UPI app ---------- */
+  var thanks = document.getElementById("thanks");
+  var thSub = document.getElementById("th-sub");
+  var thClose = document.getElementById("th-close");
+  var thTimer = null;
+  function showThanks() {
+    if (!thanks) return;
+    var v = 0;
+    try { v = parseInt(sessionStorage.getItem("qpg.payAmount") || "0", 10) || 0; } catch (e) {}
+    thSub.textContent = v
+      ? "\u20b9" + v + " ke liye dil se shukriya. UPI app me status confirm kar lena, ye app payment khud verify nahi karta."
+      : "Aapki madad se ye app banta rehta hai. UPI app me status confirm kar lena.";
+    thanks.hidden = false;
+    thanks.classList.add("on");
+    if (thTimer) clearTimeout(thTimer);
+    thTimer = setTimeout(hideThanks, 9000);
+  }
+  function hideThanks() {
+    if (!thanks) return;
+    thanks.classList.remove("on");
+    setTimeout(function () { thanks.hidden = true; }, 260);
+    if (thTimer) { clearTimeout(thTimer); thTimer = null; }
+  }
+  if (thClose) thClose.addEventListener("click", hideThanks);
+  if (thanks) thanks.addEventListener("click", function (e) { if (e.target === thanks) hideThanks(); });
+  function checkPayReturn() {
+    var t = 0;
+    try { t = parseInt(sessionStorage.getItem("qpg.payPending") || "0", 10) || 0; } catch (e) {}
+    if (!t) return;
+    try { sessionStorage.removeItem("qpg.payPending"); } catch (e) {}
+    if (Date.now() - t > 15 * 60 * 1000) return;
+    setTimeout(showThanks, 400);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkPayReturn();
+  });
+  window.addEventListener("focus", checkPayReturn);
 })();
 </script>
 </body>

@@ -15,7 +15,7 @@ Live app: https://ayparth24.github.io/cbse-paper-generator/
 - **Custom test** - pick the number of questions (10, 15, 20 or 30) and the mix (mixed, only 1-mark MCQs, 2 and 3-mark, or only 5-mark) and it builds a test from the bank, with the time set from the marks.
 - **Practice sets** - a short set of 5, 10 or 15 questions from one chapter, kept apart from the papers.
 - **Past papers** - a Class 10 / Class 12 switch. Links to the official CBSE previous-year paper pages, the official sample papers and marking schemes, the official syllabus and NCERT textbooks. See the honest note below.
-- **Notes** - its own tab: every chapter with a NCERT link and a box for your own notes.
+- **Notes** - its own tab: every chapter with a NCERT link, a box for your own typed notes, and an optional attached file (photo, PDF, document) stored on the device.
 - **Request** - write what you need; it is saved in the app and one tap opens a GitHub issue so the request actually reaches the person running the repo.
 - **Update check** - on launch the app asks GitHub for the latest release and offers a download when a newer version exists.
 
@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ## Android app
 
-Installable build: **[cbse-paper-generator-1.6.0.apk](https://github.com/ayparth24/cbse-paper-generator/releases/download/v1.6.0/cbse-paper-generator-1.6.0.apk)**
+Installable build: **[cbse-paper-generator-1.6.1.apk](https://github.com/ayparth24/cbse-paper-generator/releases/download/v1.6.1/cbse-paper-generator-1.6.1.apk)**
 
 - Signed with the project's own permanent release key (`papergen`), so each new build installs straight over the previous one and keeps your data.
 - Every push to `main` rebuilds and re-signs it: `.github/workflows/android.yml` copies the web files to `www/`, runs `npm install`, `npx cap add android`, `./gradlew assembleRelease`, decrypts `android-keystore.p12.enc` with the `KEYSTORE_PASSWORD` repository secret, signs with `apksigner` and attaches the APK to the release. Bump `APP_VERSION` and `RELEASE_TAG` in the workflow, `versionName` in the sed step, `package.json`, and `APP_VERSION` in `app.js` together when releasing.

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.6.0";
+  var APP_VERSION = "1.6.1";
   var REPO = "ayparth24/cbse-paper-generator";
   var QB = (typeof window !== "undefined" && window.QB) ? window.QB : [];
   var LS = "qpg.v1";
@@ -546,6 +546,53 @@
     }
   }
 
+  /* ---------- note files (IndexedDB) ---------- */
+  var FDB = null;
+  function openFiles() {
+    return new Promise(function (res, rej) {
+      if (FDB) return res(FDB);
+      if (!window.indexedDB) return rej(new Error("no indexedDB"));
+      var r = window.indexedDB.open("qpg-files", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("files"); };
+      r.onsuccess = function () { FDB = r.result; res(FDB); };
+      r.onerror = function () { rej(r.error || new Error("open failed")); };
+    });
+  }
+  function filePut(id, file) {
+    return openFiles().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put(file, id);
+        tx.oncomplete = function () { res(id); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function fileGet(id) {
+    return openFiles().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("files", "readonly");
+        var q = tx.objectStore("files").get(id);
+        q.onsuccess = function () { res(q.result); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  function fileDel(id) {
+    return openFiles().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").delete(id);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    });
+  }
+  function sizeText(n) {
+    if (n > 1048576) return (Math.round(n / 104857.6) / 10) + " MB";
+    return Math.max(1, Math.round(n / 1024)) + " KB";
+  }
+
   /* ---------- notes ---------- */
   function paintNotes() {
     var subj = state.nSubject || "phy";
@@ -590,6 +637,69 @@
         }, 500);
       };
       row.appendChild(ta);
+
+      var atts = read("files", {})[key] || [];
+      var attBox = el("div", "attbox");
+      function paintAtts() {
+        attBox.innerHTML = "";
+        atts.forEach(function (f, idx) {
+          var line = el("div", "attline");
+          var nm = el("div", "attname");
+          nm.appendChild(el("span", null, f.name));
+          nm.appendChild(el("span", "attsize", sizeText(f.size)));
+          line.appendChild(nm);
+          var open = el("button", "mini", "Kholo");
+          open.onclick = function () {
+            fileGet(f.id).then(function (blob) {
+              if (!blob) { open.textContent = "Nahi mila"; return; }
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url; a.target = "_blank"; a.rel = "noopener"; a.download = f.name;
+              document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            }, function () { open.textContent = "Nahi khula"; });
+          };
+          var rm = el("button", "mini", "Hatao");
+          rm.onclick = function () {
+            fileDel(f.id);
+            atts.splice(idx, 1);
+            var all = read("files", {});
+            if (atts.length) all[key] = atts; else delete all[key];
+            store("files", all);
+            paintAtts();
+          };
+          line.appendChild(open); line.appendChild(rm);
+          attBox.appendChild(line);
+        });
+        if (!atts.length) attBox.appendChild(el("div", "attempty", "Type karo, file jodo, ya dono."));
+      }
+      paintAtts();
+      row.appendChild(attBox);
+
+      var addWrap = el("div", "attadd");
+      var pick = el("input");
+      pick.type = "file";
+      pick.accept = "image/*,application/pdf,.doc,.docx,.txt,.ppt,.pptx";
+      pick.style.display = "none";
+      var addBtn = el("button", "mini", "+ File jodo");
+      addBtn.onclick = function () { pick.click(); };
+      pick.onchange = function () {
+        var f = pick.files && pick.files[0];
+        if (!f) return;
+        var id = subj + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e4).toString(36);
+        filePut(id, f).then(function () {
+          atts.push({ id: id, name: f.name, type: f.type || "", size: f.size || 0 });
+          var all = read("files", {});
+          all[key] = atts;
+          store("files", all);
+          paintAtts();
+        }, function () {
+          attBox.appendChild(el("div", "attempty", "File save nahi hui. Chhoti file try karo."));
+        });
+        pick.value = "";
+      };
+      addWrap.appendChild(addBtn); addWrap.appendChild(pick);
+      row.appendChild(addWrap);
       box.appendChild(row);
     });
   }
@@ -641,6 +751,29 @@
       if (p < q) return -1;
     }
     return 0;
+  }
+  function paintDownloads(n) {
+    var pill = $("dl-pill");
+    if (!pill) return;
+    pill.textContent = n + " downloads";
+    pill.hidden = false;
+  }
+  function checkDownloads() {
+    if (!window.fetch) return;
+    var cached = read("dl", null);
+    if (cached && cached.at && Date.now() - cached.at < 3600000) { paintDownloads(cached.n); return; }
+    fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!list || !list.length) return;
+        var n = 0;
+        list.forEach(function (rel) {
+          (rel.assets || []).forEach(function (a) { if (/\.apk$/i.test(a.name)) n += (a.download_count || 0); });
+        });
+        store("dl", { n: n, at: Date.now() });
+        paintDownloads(n);
+      })
+      .catch(function () {});
   }
   function checkUpdate() {
     if (!window.fetch) return;
@@ -739,6 +872,7 @@
 
     paintTimer();
     checkUpdate();
+    checkDownloads();
   }
 
   if (typeof document !== "undefined" && document.getElementById("generate")) {
