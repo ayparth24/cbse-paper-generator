@@ -2,12 +2,18 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.4.0";
+  var APP_VERSION = "1.5.0";
   var REPO = "ayparth24/cbse-paper-generator";
   var QB = (typeof window !== "undefined" && window.QB) ? window.QB : [];
   var LS = "qpg.v1";
 
-  var SUBJECTS = { phy: "Physics", chem: "Chemistry", maths: "Maths" };
+  var SUBJECTS = { phy: "Physics", chem: "Chemistry", maths: "Maths", bio: "Biology", sci10: "Science", mat10: "Maths" };
+  var CLASSES = { c12: { name: "Class 12", label: "Class XII" }, c10: { name: "Class 10", label: "Class X" } };
+  var SUBJ_CLASS = { phy: "c12", chem: "c12", maths: "c12", bio: "c12", sci10: "c10", mat10: "c10" };
+  function clsOf(subject) { return SUBJ_CLASS[subject] || "c12"; }
+  function subjectsFor(klass) {
+    return Object.keys(SUBJECTS).filter(function (k) { return clsOf(k) === klass; });
+  }
   var MARKS = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   var PATTERNS = {
     full:  { label: "Full paper", sub: "70 marks · 3 ghante", marks: 70, minutes: 180, sec: { A: 16, B: 5, C: 7, D: 2, E: 3 } },
@@ -20,7 +26,16 @@
     half:  { label: "Half paper", sub: "40 marks · 90 min",   marks: 40, minutes: 90,  sec: { A: 8,  B: 3, C: 4, D: 1, E: 2 } },
     quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } }
   };
-  function patsFor(subject) { return subject === "maths" ? MATH_PATTERNS : PATTERNS; }
+  var SCI10_PATTERNS = {
+    full:  { label: "Full paper", sub: "80 marks · 3 ghante", marks: 80, minutes: 180, sec: { A: 20, B: 6, C: 7, D: 3, E: 3 } },
+    half:  { label: "Half paper", sub: "40 marks · 90 min",   marks: 40, minutes: 90,  sec: { A: 10, B: 2, C: 4, D: 1, E: 2 } },
+    quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } }
+  };
+  function patsFor(subject) {
+    if (subject === "sci10") return SCI10_PATTERNS;
+    if (subject === "maths" || subject === "mat10") return MATH_PATTERNS;
+    return PATTERNS;
+  }
 
   var SEC_NAMES = { A: "Section A", B: "Section B", C: "Section C", D: "Section D", E: "Section E" };
   var SEC_NOTE = {
@@ -162,7 +177,7 @@
   }
   function renderPaper(paper, showAnswers) {
     var out = [];
-    out.push('<div class="phead"><div class="t">' + esc(SUBJECTS[paper.subject]) + " · Class XII</div>" +
+    out.push('<div class="phead"><div class="t">' + esc(SUBJECTS[paper.subject]) + " · " + CLASSES[clsOf(paper.subject)].label + "</div>" +
       '<div class="m">Time: ' + Math.round(paper.minutes / 60 * 10) / 10 + " hours &nbsp;·&nbsp; Maximum Marks: " + paperMarks(paper) + "</div></div>");
     out.push('<ol class="inst">' +
       "<li>Saare questions compulsory hain. Question paper me 5 sections hain.</li>" +
@@ -195,7 +210,7 @@
   }
   function paperText(paper, withAnswers) {
     var t = [];
-    t.push(SUBJECTS[paper.subject] + " - Class XII");
+    t.push(SUBJECTS[paper.subject] + " - " + CLASSES[clsOf(paper.subject)].label);
     t.push("Time: " + Math.round(paper.minutes / 60 * 10) / 10 + " hours | Maximum Marks: " + paperMarks(paper));
     t.push("");
     var qno = 0;
@@ -257,6 +272,7 @@
   /* ---------- state ---------- */
   var state = {
     pClass: "c12",
+    klass: read("klass", "c12"),
     subject: read("subject", "phy"),
     pattern: read("pattern", "full"),
     chapters: null,
@@ -277,10 +293,27 @@
   }
 
   /* ---------- UI: papers ---------- */
+  function paintClassChips(boxId, onPick) {
+    var box = $(boxId);
+    if (!box) return;
+    box.innerHTML = "";
+    Object.keys(CLASSES).forEach(function (k) {
+      var b = el("button", "chip" + (state.klass === k ? " on" : ""), CLASSES[k].name);
+      b.onclick = function () {
+        if (state.klass === k) return;
+        state.klass = k;
+        store("klass", k);
+        onPick();
+      };
+      box.appendChild(b);
+    });
+  }
   function paintSubjects() {
     var box = $("subject-chips");
     box.innerHTML = "";
-    Object.keys(SUBJECTS).forEach(function (k) {
+    var list = subjectsFor(state.klass);
+    if (list.indexOf(state.subject) < 0) state.subject = list[0];
+    list.forEach(function (k) {
       var b = el("button", "chip" + (state.subject === k ? " on" : ""), SUBJECTS[k]);
       b.onclick = function () {
         state.subject = k;
@@ -289,6 +322,13 @@
         paintSubjects(); paintPatterns(); paintChapters(); paintHint();
       };
       box.appendChild(b);
+    });
+    paintClassChips("class-chips", function () {
+      var l = subjectsFor(state.klass);
+      state.subject = l[0];
+      state.chapters = chaptersOf(state.subject);
+      store("subject", state.subject);
+      paintSubjects(); paintPatterns(); paintCustom(); paintChapters(); paintHint();
     });
   }
   function paintCustom() {
@@ -410,10 +450,16 @@
   function paintPractice() {
     var box = $("p-subject-chips");
     box.innerHTML = "";
-    Object.keys(SUBJECTS).forEach(function (k) {
+    var plist = subjectsFor(state.klass);
+    if (plist.indexOf(state.pSubject) < 0) state.pSubject = plist[0];
+    plist.forEach(function (k) {
       var b = el("button", "chip" + (state.pSubject === k ? " on" : ""), SUBJECTS[k]);
       b.onclick = function () { state.pSubject = k; paintPractice(); };
       box.appendChild(b);
+    });
+    paintClassChips("p-class-chips", function () {
+      state.pSubject = subjectsFor(state.klass)[0];
+      paintPractice(); paintNotes();
     });
     var sel = $("p-chapter");
     var prev = sel.value;
@@ -489,8 +535,8 @@
     var note = $("past-note");
     if (note) {
       note.textContent = (state.pClass === "c10")
-        ? "Class 10 ke liye abhi official papers hi hain. Practice bank (Physics, Chemistry, Maths) Class 12 ka hai."
-        : "Practice bank Class 12 ka hai: Physics 121, Chemistry 87, Maths 92 questions.";
+        ? "Class 10 ke generated papers: Science aur Maths. Baaki subjects (Social Science, English, Hindi) ke liye upar CBSE ke official papers hain."
+        : "Class 12 ke generated papers: Physics, Chemistry, Maths aur Biology. Class 10 ke liye Papers tab me Class 10 switch karo.";
     }
   }
 
@@ -500,10 +546,16 @@
     state.nSubject = subj;
     var chips = $("n-subject-chips");
     chips.innerHTML = "";
-    Object.keys(SUBJECTS).forEach(function (k) {
+    var nlist = subjectsFor(state.klass);
+    if (nlist.indexOf(subj) < 0) { subj = nlist[0]; state.nSubject = subj; }
+    nlist.forEach(function (k) {
       var b = el("button", "chip" + (subj === k ? " on" : ""), SUBJECTS[k]);
       b.onclick = function () { state.nSubject = k; paintNotes(); };
       chips.appendChild(b);
+    });
+    paintClassChips("n-class-chips", function () {
+      state.nSubject = subjectsFor(state.klass)[0];
+      paintNotes(); paintPractice();
     });
     var notes = read("notes", {});
     var box = $("notes-list");
@@ -620,6 +672,8 @@
   /* ---------- wiring ---------- */
   function init() {
     $("qcount").textContent = QB.length + " Q";
+    if (subjectsFor(state.klass).indexOf(state.subject) < 0) state.subject = subjectsFor(state.klass)[0];
+    if (subjectsFor(state.klass).indexOf(state.pSubject) < 0) state.pSubject = subjectsFor(state.klass)[0];
     paintSubjects(); paintPatterns(); paintCustom(); paintChapters(); paintHint();
     paintPractice(); paintPast(); paintNotes(); paintRequests(); paintHistory();
 

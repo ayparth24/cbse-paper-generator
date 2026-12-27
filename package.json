@@ -1,10 +1,10 @@
 {
   "name": "cbse-paper-generator",
-  "version": "1.2.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "CBSE Class 12 practice question paper generator - Physics and Chemistry",
+  "description": "CBSE Class 10 and Class 12 practice question paper generator - Physics, Chemistry, Maths, Biology, Science",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html style.css app.js data-physics.js data-chemistry.js www/"
+    "build:web": "mkdir -p www && cp index.html style.css app.js data-physics.js data-chemistry.js data-maths.js data-biology.js data-class10-science.js data-class10-maths.js www/"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",

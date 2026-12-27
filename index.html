@@ -36,7 +36,7 @@
       <div>
         <div class="kicker">Ek paper at a time</div>
         <h1>Paper Generator</h1>
-        <div class="sub">Physics, Chemistry aur Maths ke practice papers, timer aur answer key ke saath</div>
+        <div class="sub">Class 10 aur Class 12 ke practice papers: Physics, Chemistry, Maths, Biology, Science. Timer aur answer key ke saath.</div>
       </div>
     </div>
     <div class="pill"><span class="sdot"></span><span id="qcount">0</span></div>
@@ -54,10 +54,13 @@
   <section class="view on" id="view-papers">
 
     <div class="card" id="setup">
-      <div class="kicker">1 · SUBJECT</div>
+      <div class="kicker">1 · CLASS</div>
+      <div class="chips" id="class-chips"></div>
+
+      <div class="kicker mt">2 · SUBJECT</div>
       <div class="chips" id="subject-chips"></div>
 
-      <div class="kicker mt">2 · PATTERN</div>
+      <div class="kicker mt">3 · PATTERN</div>
       <div class="chips" id="pattern-chips"></div>
 
       <div id="custom-box" hidden>
@@ -67,7 +70,7 @@
         <div class="chips" id="custom-mix"></div>
       </div>
 
-      <div class="kicker mt">3 · CHAPTERS <button class="mini" id="ch-all">All</button><button class="mini" id="ch-none">None</button></div>
+      <div class="kicker mt">4 · CHAPTERS <button class="mini" id="ch-all">All</button><button class="mini" id="ch-none">None</button></div>
       <div class="chapters" id="chapters"></div>
 
       <button class="btn primary" id="generate">Paper generate karo</button>
@@ -105,6 +108,7 @@
     <div class="card">
       <div class="kicker">PRACTICE SET</div>
       <p class="sub2">Ek chapter chuno, jitne questions chahiye utne milenge. Papers se alag rakha hai.</p>
+      <div class="chips" id="p-class-chips"></div>
       <div class="chips" id="p-subject-chips"></div>
       <select id="p-chapter" class="select"></select>
       <div class="chips" id="p-count-chips">
@@ -144,6 +148,7 @@
     <div class="card">
       <div class="kicker">NOTES · ALAG JAGAH</div>
       <p class="sub2">Har chapter ke liye NCERT ka official textbook link aur apna note. Notes papers aur practice sets se alag hi rehte hain.</p>
+      <div class="chips" id="n-class-chips"></div>
       <div class="chips" id="n-subject-chips"></div>
       <div id="notes-list"></div>
     </div>
@@ -187,6 +192,9 @@
 <script src="data-physics.js"></script>
 <script src="data-chemistry.js"></script>
 <script src="data-maths.js"></script>
+<script src="data-biology.js"></script>
+<script src="data-class10-science.js"></script>
+<script src="data-class10-maths.js"></script>
 <script src="app.js"></script>
 <script>
 (function () {
