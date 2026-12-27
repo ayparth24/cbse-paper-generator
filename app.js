@@ -2,12 +2,12 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.2.0";
+  var APP_VERSION = "1.4.0";
   var REPO = "ayparth24/cbse-paper-generator";
   var QB = (typeof window !== "undefined" && window.QB) ? window.QB : [];
   var LS = "qpg.v1";
 
-  var SUBJECTS = { phy: "Physics", chem: "Chemistry" };
+  var SUBJECTS = { phy: "Physics", chem: "Chemistry", maths: "Maths" };
   var MARKS = { A: 1, B: 2, C: 3, D: 4, E: 5 };
   var PATTERNS = {
     full:  { label: "Full paper", sub: "70 marks · 3 ghante", marks: 70, minutes: 180, sec: { A: 16, B: 5, C: 7, D: 2, E: 3 } },
@@ -15,6 +15,13 @@
     quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } },
     custom: { label: "Custom test", sub: "apne hisaab se", marks: 0, minutes: 0, sec: {} }
   };
+  var MATH_PATTERNS = {
+    full:  { label: "Full paper", sub: "80 marks · 3 ghante", marks: 80, minutes: 180, sec: { A: 20, B: 5, C: 6, D: 3, E: 4 } },
+    half:  { label: "Half paper", sub: "40 marks · 90 min",   marks: 40, minutes: 90,  sec: { A: 8,  B: 3, C: 4, D: 1, E: 2 } },
+    quick: { label: "Quick test", sub: "20 marks · 30 min",   marks: 20, minutes: 30,  sec: { A: 8,  B: 2, C: 1, D: 0, E: 1 } }
+  };
+  function patsFor(subject) { return subject === "maths" ? MATH_PATTERNS : PATTERNS; }
+
   var SEC_NAMES = { A: "Section A", B: "Section B", C: "Section C", D: "Section D", E: "Section E" };
   var SEC_NOTE = {
     A: "1 mark each · MCQ",
@@ -23,13 +30,23 @@
     D: "4 marks each · case based",
     E: "5 marks each"
   };
-  var PAST = [
-    { t: "CBSE Class 12 papers, 2023-2026", d: "Board ki official site. Saare subjects, direct PDF download. Ye page sirf 2023, 2024, 2025 aur 2026 ke papers rakhta hai.", u: "https://www.cbse.gov.in/cbsenew/question-paper.html" },
-    { t: "CBSE 2020 papers archive", d: "Board ka purana archive page jo abhi bhi khulta hai. 2019, 2018 aur 2017 ke isi URL ke version dead hain - check kiya.", u: "https://www.cbse.gov.in/curric~1/qpms2020/qp12-2020.html" },
-    { t: "Official sample papers + marking scheme, 2026-27", d: "CBSE Academics Unit. Saare subjects ke sample paper aur marking scheme, isi saal ke pattern par.", u: "https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html" },
-    { t: "Official syllabus 2026-27", d: "Kis chapter se kitne marks ka sawaal aayega, ye syllabus me hi likha hota hai.", u: "https://cbseacademic.nic.in/curriculum_2027.html" },
-    { t: "NCERT textbooks (Class 1-12)", d: "Asli notes yahin se aate hain. Chapter-wise PDF, official NCERT site.", u: "https://ncert.nic.in/textbook.php" }
-  ];
+  var PAST = {
+    c12: [
+      { t: "CBSE Class 12 papers, 2023-2026", d: "Board ki official site. Saare subjects, direct PDF download. Ye page sirf 2023, 2024, 2025 aur 2026 ke papers rakhta hai.", u: "https://www.cbse.gov.in/cbsenew/question-paper.html" },
+      { t: "CBSE 2020 papers archive (Class 12)", d: "Board ka purana archive page jo abhi bhi khulta hai. 2019, 2018 aur 2017 ke isi URL ke version dead hain - check kiya.", u: "https://www.cbse.gov.in/curric~1/qpms2020/qp12-2020.html" },
+      { t: "Official sample papers + marking scheme, Class 12 (2026-27)", d: "CBSE Academics Unit. Saare subjects ke sample paper aur marking scheme, isi saal ke pattern par.", u: "https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html" },
+      { t: "Official syllabus 2026-27", d: "Kis chapter se kitne marks ka sawaal aayega, ye syllabus me hi likha hota hai.", u: "https://cbseacademic.nic.in/curriculum_2027.html" },
+      { t: "NCERT textbooks (Class 1-12)", d: "Asli notes yahin se aate hain. Chapter-wise PDF, official NCERT site.", u: "https://ncert.nic.in/textbook.php" }
+    ],
+    c10: [
+      { t: "CBSE Class 10 papers, 2023-2026", d: "Board ki official site. Usi page par Class X ke papers bhi hain - saare subjects, direct PDF.", u: "https://www.cbse.gov.in/cbsenew/question-paper.html" },
+      { t: "CBSE 2020 papers archive (Class 10)", d: "Class X board examination 2020 ke papers, official archive page.", u: "https://www.cbse.gov.in/curric~1/qpms2020/qp10-2020.html" },
+      { t: "Official sample papers + marking scheme, Class 10 (2026-27)", d: "CBSE Academics Unit. Class X ke sample paper aur marking scheme, saare subjects.", u: "https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html" },
+      { t: "Official syllabus 2026-27", d: "Class 10 ka syllabus aur marks distribution, CBSE ki apni site se.", u: "https://cbseacademic.nic.in/curriculum_2027.html" },
+      { t: "NCERT textbooks (Class 1-12)", d: "Class 10 ki kitaabein, chapter-wise PDF.", u: "https://ncert.nic.in/textbook.php" }
+    ]
+  };
+
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -96,7 +113,8 @@
 
   /* ---------- paper generation ---------- */
   function generatePaper(subject, patternKey, chapterList, seed) {
-    var pat = PATTERNS[patternKey] || PATTERNS.full;
+    var set = patsFor(subject);
+    var pat = set[patternKey] || set.full;
     if (patternKey === "custom") {
       var cs = customSec();
       pat = { label: pat.label, marks: customMarks(cs), minutes: Math.max(10, Math.round(customMarks(cs) * 2.5)), sec: cs };
@@ -238,6 +256,7 @@
 
   /* ---------- state ---------- */
   var state = {
+    pClass: "c12",
     subject: read("subject", "phy"),
     pattern: read("pattern", "full"),
     chapters: null,
@@ -267,7 +286,7 @@
         state.subject = k;
         state.chapters = chaptersOf(k);
         store("subject", k);
-        paintSubjects(); paintChapters(); paintHint();
+        paintSubjects(); paintPatterns(); paintChapters(); paintHint();
       };
       box.appendChild(b);
     });
@@ -293,7 +312,7 @@
     var box = $("pattern-chips");
     box.innerHTML = "";
     Object.keys(PATTERNS).forEach(function (k) {
-      var p = PATTERNS[k];
+      var p = patsFor(state.subject)[k] || PATTERNS[k];
       var b = el("button", "chip" + (state.pattern === k ? " on" : ""));
       b.innerHTML = "<span>" + p.label + "</span><span style=\"color:var(--dim2);font-size:10.5px\">" + p.sub + "</span>";
       b.onclick = function () { state.pattern = k; store("pattern", k); paintPatterns(); paintCustom(); paintHint(); };
@@ -327,7 +346,7 @@
     state.chapters.forEach(function (c) {
       QB.forEach(function (q) { if (q.s === state.subject && q.ch === c) n++; });
     });
-    var p = PATTERNS[state.pattern];
+    var p = patsFor(state.subject)[state.pattern] || PATTERNS[state.pattern];
     var need = 0;
     if (state.pattern === "custom") need = CUSTOM.n;
     else Object.keys(p.sec).forEach(function (k) { need += p.sec[k]; });
@@ -447,10 +466,19 @@
 
   /* ---------- past papers ---------- */
   function paintPast() {
-    var box = $("past-list");
+    var chips = $("past-class"), box = $("past-list");
     if (!box) return;
+    if (chips) {
+      chips.innerHTML = "";
+      [["c10", "Class 10"], ["c12", "Class 12"]].forEach(function (c) {
+        var b = el("button", "chip" + ((state.pClass || "c12") === c[0] ? " on" : ""), c[1]);
+        b.onclick = function () { state.pClass = c[0]; paintPast(); };
+        chips.appendChild(b);
+      });
+    }
+    var list = PAST[state.pClass || "c12"] || PAST.c12;
     box.innerHTML = "";
-    PAST.forEach(function (p) {
+    list.forEach(function (p) {
       var a = el("a", "link");
       a.href = p.u; a.target = "_blank"; a.rel = "noopener";
       a.appendChild(el("div", "lt", p.t));
@@ -458,6 +486,12 @@
       a.appendChild(el("div", "lu", p.u));
       box.appendChild(a);
     });
+    var note = $("past-note");
+    if (note) {
+      note.textContent = (state.pClass === "c10")
+        ? "Class 10 ke liye abhi official papers hi hain. Practice bank (Physics, Chemistry, Maths) Class 12 ka hai."
+        : "Practice bank Class 12 ka hai: Physics 121, Chemistry 87, Maths 92 questions.";
+    }
   }
 
   /* ---------- notes ---------- */
