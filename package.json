@@ -1,0 +1,16 @@
+{
+  "name": "cbse-paper-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CBSE Class 12 practice question paper generator - Physics and Chemistry",
+  "scripts": {
+    "build:web": "mkdir -p www && cp index.html style.css app.js data-physics.js data-chemistry.js www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

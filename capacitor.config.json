@@ -1,0 +1,8 @@
+{
+  "appId": "com.ayparth24.papergen",
+  "appName": "Paper Generator",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
