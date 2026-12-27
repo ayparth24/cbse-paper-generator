@@ -22,6 +22,9 @@ body{
 }
 
 /* ---------- header ---------- */
+.brand{display:flex;gap:12px;align-items:flex-start}
+.logo{width:46px;height:46px;border-radius:14px;flex:0 0 auto;margin-top:2px;
+  box-shadow:0 12px 26px -14px rgba(124,58,237,.95),0 0 0 1px rgba(255,255,255,.07)}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .kicker{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--dim2);font-weight:700}
 h1{font-size:31px;line-height:1.04;margin:8px 0 0;font-weight:800;letter-spacing:-1px;

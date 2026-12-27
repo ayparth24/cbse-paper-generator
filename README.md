@@ -1,8 +1,12 @@
+<p align="center"><img src="icon-512.png" width="120" alt="Paper Generator logo"></p>
+
 # CBSE Paper Generator
 
 A practice question paper generator for CBSE Class 12 Physics and Chemistry. Pick a subject, pick the chapters, and it builds a paper on the CBSE pattern - with a timer, an answer key, and a print view. Everything runs on the phone, offline.
 
 Live app: https://ayparth24.github.io/cbse-paper-generator/
+
+![Paper Generator](cover.png)
 
 ## What is inside
 

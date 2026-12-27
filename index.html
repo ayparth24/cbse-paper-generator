@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paper Generator</title>
 <meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="favicon.png" sizes="64x64">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <style>
 .support{display:flex;flex-direction:column;gap:11px;margin-top:16px;padding:14px 16px;border-radius:18px;
@@ -28,29 +31,16 @@
 <div class="wrap">
 
   <header class="head">
-    <div>
-      <div class="kicker">CBSE · CLASS 12 · 2027 BOARDS</div>
-      <h1>Paper Generator</h1>
-      <div class="sub">Physics aur Chemistry ke practice papers, timer aur answer key ke saath</div>
+    <div class="brand">
+      <img class="logo" src="icon-192.png" alt="Paper Generator">
+      <div>
+        <div class="kicker">CBSE · CLASS 12 · 2027 BOARDS</div>
+        <h1>Paper Generator</h1>
+        <div class="sub">Physics aur Chemistry ke practice papers, timer aur answer key ke saath</div>
+      </div>
     </div>
     <div class="pill"><span class="sdot"></span><span id="qcount">0</span></div>
   </header>
-
-  <div class="support" id="support">
-    <div class="sp-top">
-      <div>
-        <div class="sp-t">Support karo &#10084;&#65039;</div>
-        <div class="sp-d">App free hai, koi ad nahi. 10 se 199 rupaye tak, jitna mann kare.</div>
-      </div>
-      <div class="sp-u">samridhraj@fam</div>
-    </div>
-    <div class="sp-row">
-      <input class="sp-amt" id="upi-amt" type="number" inputmode="numeric" min="10" max="199" step="1" placeholder="&#8377; 10 - 199">
-      <button class="btn sm" id="upi-copy" type="button">Copy UPI</button>
-      <button class="btn sm sp-pay" id="upi-pay" type="button">Pay</button>
-    </div>
-    <div class="sp-msg" id="upi-msg"></div>
-  </div>
 
   <nav class="tabs" id="tabs">
     <button class="tab on" data-view="papers">Papers</button>
@@ -172,6 +162,22 @@
       <div id="req-list"></div>
     </div>
   </section>
+
+  <div class="support" id="support">
+    <div class="sp-top">
+      <div>
+        <div class="sp-t">Support karo &#10084;&#65039;</div>
+        <div class="sp-d">App free hai, koi ad nahi. 10 se 199 rupaye tak, jitna mann kare.</div>
+      </div>
+      <div class="sp-u">samridhraj@fam</div>
+    </div>
+    <div class="sp-row">
+      <input class="sp-amt" id="upi-amt" type="number" inputmode="numeric" min="10" max="199" step="1" placeholder="&#8377; 10 - 199">
+      <button class="btn sm" id="upi-copy" type="button">Copy UPI</button>
+      <button class="btn sm sp-pay" id="upi-pay" type="button">Pay</button>
+    </div>
+    <div class="sp-msg" id="upi-msg"></div>
+  </div>
 
   <div class="foot">Sab kuch phone me save hota hai · internet sirf links ke liye</div>
 </div>
